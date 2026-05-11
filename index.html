@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔥 Fire Drill Coping Archetype Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a08;
+    --surface: #111110;
+    --border: #252520;
+    --orange: #ff5c00;
+    --orange-dim: #c04400;
+    --yellow: #ffd500;
+    --white: #f0efe8;
+    --muted: #6b6b60;
+    --correct: #22c55e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 20px 80px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* ambient fire glow */
+  body::before {
+    content: '';
+    position: fixed;
+    bottom: -200px; left: 50%;
+    transform: translateX(-50%);
+    width: 800px; height: 400px;
+    background: radial-gradient(ellipse, rgba(255,92,0,0.12) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 680px;
+    width: 100%;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeSlideDown 0.6s ease both;
+  }
+
+  .header-flame {
+    font-size: 2.5rem;
+    display: block;
+    margin-bottom: 12px;
+    animation: flicker 1.4s ease-in-out infinite alternate;
+  }
+
+  @keyframes flicker {
+    0%   { filter: drop-shadow(0 0 8px #ff5c00) drop-shadow(0 0 20px #ff5c0066); }
+    100% { filter: drop-shadow(0 0 14px #ffd500) drop-shadow(0 0 30px #ff5c0099); }
+  }
+
+  .header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.4rem, 8vw, 4rem);
+    letter-spacing: 0.06em;
+    color: var(--white);
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .header h1 span { color: var(--orange); }
+
+  .header .subtitle {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  /* ── PROGRESS ── */
+  .progress-bar-wrap {
+    height: 3px;
+    background: var(--border);
+    border-radius: 999px;
+    margin-bottom: 36px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--orange), var(--yellow));
+    border-radius: 999px;
+    transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+    width: 0%;
+  }
+
+  .progress-label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  /* ── QUESTION CARD ── */
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 36px 32px;
+    margin-bottom: 0;
+    animation: fadeSlideUp 0.4s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .question-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--orange), var(--yellow), transparent);
+  }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeSlideDown {
+    from { opacity: 0; transform: translateY(-12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .question-num {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 14px;
+  }
+
+  .question-text {
+    font-family: 'Instrument Serif', serif;
+    font-size: 1.25rem;
+    line-height: 1.5;
+    color: var(--white);
+    margin-bottom: 28px;
+  }
+
+  /* ── OPTIONS ── */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 14px 16px;
+    cursor: pointer;
+    text-align: left;
+    color: var(--white);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    transition: border-color 0.15s, background 0.15s, transform 0.12s;
+    position: relative;
+    width: 100%;
+  }
+
+  .option:hover {
+    border-color: var(--orange-dim);
+    background: rgba(255,92,0,0.06);
+    transform: translateX(3px);
+  }
+
+  .option.selected {
+    border-color: var(--orange);
+    background: rgba(255,92,0,0.12);
+  }
+
+  .option-key {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    color: var(--orange);
+    min-width: 20px;
+    line-height: 1.3;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── NEXT BUTTON ── */
+  .btn-next {
+    margin-top: 28px;
+    width: 100%;
+    background: var(--orange);
+    color: #000;
+    border: none;
+    border-radius: 3px;
+    padding: 16px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    display: none;
+  }
+
+  .btn-next:hover { background: var(--yellow); transform: translateY(-1px); }
+  .btn-next:active { transform: translateY(0); }
+  .btn-next.visible { display: block; animation: fadeSlideUp 0.3s ease both; }
+
+  /* ── RESULT ── */
+  .result-card {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 48px 36px;
+    text-align: center;
+    animation: fadeSlideUp 0.5s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .result-card.visible { display: block; }
+
+  .result-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--yellow), var(--orange), var(--yellow));
+  }
+
+  .result-emoji {
+    font-size: 3.5rem;
+    display: block;
+    margin-bottom: 16px;
+    animation: popIn 0.5s cubic-bezier(0.175,0.885,0.32,1.275) both 0.1s;
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.5); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  .result-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 10px;
+  }
+
+  .result-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2rem, 7vw, 3.2rem);
+    letter-spacing: 0.05em;
+    color: var(--white);
+    line-height: 1.1;
+    margin-bottom: 24px;
+  }
+
+  .result-desc {
+    font-family: 'Instrument Serif', serif;
+    font-size: 1.08rem;
+    color: #c4c3b8;
+    line-height: 1.7;
+    margin-bottom: 20px;
+    text-align: left;
+  }
+
+  .catchphrase {
+    display: inline-block;
+    border: 1px solid var(--orange);
+    color: var(--orange);
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+    padding: 10px 20px;
+    border-radius: 2px;
+    margin-top: 8px;
+    text-align: left;
+  }
+
+  .catchphrase strong {
+    display: block;
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .btn-retry {
+    margin-top: 32px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 3px;
+    padding: 12px 28px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+    text-transform: uppercase;
+  }
+
+  .btn-retry:hover { border-color: var(--orange); color: var(--white); }
+
+  /* ── SCORE BREAKDOWN ── */
+  .breakdown {
+    margin-top: 32px;
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+    text-align: left;
+  }
+
+  .breakdown-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  .breakdown-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .breakdown-key {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    color: var(--orange);
+    min-width: 16px;
+  }
+
+  .breakdown-track {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .breakdown-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--orange), var(--yellow));
+    border-radius: 99px;
+    transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+    width: 0%;
+  }
+
+  .breakdown-count {
+    min-width: 20px;
+    text-align: right;
+  }
+
+  .secret-badge {
+    display: inline-block;
+    background: rgba(255,213,0,0.1);
+    border: 1px solid var(--yellow);
+    color: var(--yellow);
+    font-size: 0.65rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <span class="header-flame">🔥</span>
+    <h1>Fire Drill<br><span>Coping Archetype</span> Quiz</h1>
+    <p class="subtitle">"The Siren Within" — Which office fire-drill survivor are you?</p>
+  </div>
+
+  <div id="quiz-section">
+    <p class="progress-label" id="progress-label">Question 1 of 5</p>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+
+    <div class="question-card" id="question-card">
+      <p class="question-num" id="question-num">01 —</p>
+      <p class="question-text" id="question-text"></p>
+      <div class="options" id="options"></div>
+    </div>
+
+    <button class="btn-next" id="btn-next" onclick="nextQuestion()">Next →</button>
+  </div>
+
+  <div class="result-card" id="result-card">
+    <span class="result-emoji" id="result-emoji"></span>
+    <p class="result-label">Your archetype</p>
+    <h2 class="result-title" id="result-title"></h2>
+    <p class="result-desc" id="result-desc"></p>
+    <div class="catchphrase" id="catchphrase"></div>
+
+    <div class="breakdown" id="breakdown">
+      <p class="breakdown-label">Your answer breakdown</p>
+      <div id="breakdown-rows"></div>
+    </div>
+
+    <br>
+    <button class="btn-retry" onclick="restart()">↺ Take it again</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    text: "The alarm starts screaming EEEE EEEE EEEE. Your first instinct is:",
+    options: [
+      { key: "A", text: "Put on noise-cancelling headphones immediately" },
+      { key: "B", text: "Open Slack and type \"lmao\"" },
+      { key: "C", text: "Continue working. Deadlines are the real emergency" },
+      { key: "D", text: "Wander toward the pantry to see where everyone else is gathering" },
+      { key: "E", text: "Hide in a call booth like it's a bomb shelter" },
+    ]
+  },
+  {
+    text: "Your relationship to the announcement voice (\"ATTENTION ATTENTION...\") is:",
+    options: [
+      { key: "A", text: "Psychological warfare" },
+      { key: "B", text: "Kind of iconic honestly" },
+      { key: "C", text: "Background ambience now" },
+      { key: "D", text: "I started mimicking it after the 8th repetition" },
+      { key: "E", text: "I think it activated my fight-or-flight response permanently" },
+    ]
+  },
+  {
+    text: "Pick your survival tool:",
+    options: [
+      { key: "A", text: "Sony WH-1000XM5s" },
+      { key: "B", text: "A meme folder" },
+      { key: "C", text: "Cold brew + tunnel vision" },
+      { key: "D", text: "Group morale" },
+      { key: "E", text: "The tiny call booth with no ventilation" },
+    ]
+  },
+  {
+    text: "Someone says \"should we actually evacuate?\" You respond:",
+    options: [
+      { key: "A", text: "\"Wait are we supposed to?\"" },
+      { key: "B", text: "\"If I die I die\"" },
+      { key: "C", text: "\"The fire department said it's a test\"" },
+      { key: "D", text: "\"Guys imagine explaining this in therapy\"" },
+      { key: "E", text: "already gone" },
+    ]
+  },
+  {
+    text: "Your productivity level during the siren is:",
+    options: [
+      { key: "A", text: "0%" },
+      { key: "B", text: "Negative productivity because now I'm making memes" },
+      { key: "C", text: "Shockingly normal" },
+      { key: "D", text: "Mostly socializing" },
+      { key: "E", text: "Oscillating between panic and dissociation" },
+    ]
+  },
+];
+
+const archetypes = {
+  A: {
+    emoji: "🧠",
+    title: "The Noise-Canceling Maximalist",
+    desc: "You believe technology can solve suffering. You're locked in at your desk wearing over-ear headphones like a fighter pilot. Nobody knows whether you're working or listening to brown noise at max volume.",
+    catchphrase: "\"Can you guys still hear it?\""
+  },
+  B: {
+    emoji: "😂",
+    title: "The Meme Operations Specialist",
+    desc: "Your purpose in crises is morale. Within minutes you've posted \"ATTENTION ATTENTION\", the Interstellar docking scene, a Wojak in a call booth, and \"this is fine\". You may not survive, but the Slack thread will.",
+    catchphrase: "\"I'm providing emotional support\""
+  },
+  C: {
+    emoji: "📈",
+    title: "The Corporate Stoic",
+    desc: "You have transcended the human condition. Alarm? Screeching? Fire department? Doesn't matter. You're updating a spreadsheet with unwavering focus. Coworkers fear your power.",
+    catchphrase: "\"Deadlines don't care about drills\""
+  },
+  D: {
+    emoji: "🧍",
+    title: "The Pantry Gatherer",
+    desc: "You migrated naturally toward communal spaces like a penguin in winter. You're not working, but you are experiencing workplace culture. You've probably said: \"Honestly this is kinda fun.\"",
+    catchphrase: "\"Honestly this is kinda fun\""
+  },
+  E: {
+    emoji: "🚪",
+    title: "The Call Booth Refugee",
+    desc: "You seek sanctuary in tiny enclosed spaces. Others see a phone booth. You see a monastery. Unfortunately the booth amplifies the alarm somehow.",
+    catchphrase: "\"I just needed a moment\""
+  },
+  SECRET: {
+    emoji: "🌀",
+    title: "The Fully Broken One",
+    desc: "You've adapted completely. The alarm has become part of the office soundscape. When it eventually stops, the silence will feel wrong. You may hear phantom EEEE EEEE noises tonight.",
+    catchphrase: "\"Wait, is it still going?\"",
+    secret: true
+  }
+};
+
+let currentQ = 0;
+let answers = [];  // array of letter choices
+let scores = { A:0, B:0, C:0, D:0, E:0 };
+
+function renderQuestion() {
+  const q = questions[currentQ];
+  document.getElementById('question-num').textContent = String(currentQ+1).padStart(2,'0') + ' —';
+  document.getElementById('question-text').textContent = q.text;
+  document.getElementById('progress-label').textContent = `Question ${currentQ+1} of ${questions.length}`;
+  document.getElementById('progress-bar').style.width = `${(currentQ / questions.length) * 100}%`;
+
+  const opts = document.getElementById('options');
+  opts.innerHTML = '';
+  q.options.forEach(o => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = `<span class="option-key">${o.key}</span><span>${o.text}</span>`;
+    btn.onclick = () => selectOption(o.key, btn);
+    opts.appendChild(btn);
+  });
+
+  // Reset card animation
+  const card = document.getElementById('question-card');
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = '';
+
+  document.getElementById('btn-next').classList.remove('visible');
+  answers[currentQ] = null;
+}
+
+function selectOption(key, btn) {
+  document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  btn.classList.add('selected');
+  answers[currentQ] = key;
+  document.getElementById('btn-next').classList.add('visible');
+
+  // Last question — button says "See Result"
+  if (currentQ === questions.length - 1) {
+    document.getElementById('btn-next').textContent = 'See My Result →';
+  } else {
+    document.getElementById('btn-next').textContent = 'Next →';
+  }
+}
+
+function nextQuestion() {
+  if (!answers[currentQ]) return;
+  scores[answers[currentQ]]++;
+
+  if (currentQ < questions.length - 1) {
+    currentQ++;
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById('progress-bar').style.width = '100%';
+  document.getElementById('progress-label').textContent = 'Complete!';
+
+  // Find top scorer
+  const sorted = Object.entries(scores).sort((a,b) => b[1]-a[1]);
+  const topScore = sorted[0][1];
+  const topKeys = sorted.filter(([,v]) => v === topScore).map(([k]) => k);
+
+  let archetype;
+  // Secret ending: all 5 different letters chosen (max chaos)
+  const uniqueAnswers = new Set(answers);
+  if (uniqueAnswers.size === 5) {
+    archetype = archetypes.SECRET;
+  } else if (topKeys.length > 1) {
+    // tie-break: pick whichever answer appeared last
+    const lastTied = [...answers].reverse().find(a => topKeys.includes(a));
+    archetype = archetypes[lastTied];
+  } else {
+    archetype = archetypes[sorted[0][0]];
+  }
+
+  document.getElementById('quiz-section').style.display = 'none';
+  const rc = document.getElementById('result-card');
+  rc.classList.add('visible');
+  document.getElementById('result-emoji').textContent = archetype.emoji;
+
+  const titleEl = document.getElementById('result-title');
+  titleEl.innerHTML = archetype.title + (archetype.secret ? '<span class="secret-badge">secret ending</span>' : '');
+
+  document.getElementById('result-desc').textContent = archetype.desc;
+  document.getElementById('catchphrase').innerHTML = `<strong>Catchphrase</strong>${archetype.catchphrase}`;
+
+  // Breakdown bars
+  const rows = document.getElementById('breakdown-rows');
+  rows.innerHTML = '';
+  const labels = {
+    A: 'Noise-Canceling Maximalist',
+    B: 'Meme Operations Specialist',
+    C: 'Corporate Stoic',
+    D: 'Pantry Gatherer',
+    E: 'Call Booth Refugee'
+  };
+  const total = answers.length;
+  sorted.forEach(([key, count]) => {
+    const pct = Math.round((count / total) * 100);
+    const row = document.createElement('div');
+    row.className = 'breakdown-row';
+    row.innerHTML = `
+      <span class="breakdown-key">${key}</span>
+      <div class="breakdown-track"><div class="breakdown-fill" data-pct="${pct}"></div></div>
+      <span class="breakdown-count">${count}</span>
+    `;
+    rows.appendChild(row);
+  });
+
+  // Animate bars after paint
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      document.querySelectorAll('.breakdown-fill').forEach(el => {
+        el.style.width = el.dataset.pct + '%';
+      });
+    }, 100);
+  });
+}
+
+function restart() {
+  currentQ = 0;
+  answers = [];
+  scores = { A:0, B:0, C:0, D:0, E:0 };
+  document.getElementById('result-card').classList.remove('visible');
+  document.getElementById('quiz-section').style.display = '';
+  renderQuestion();
+}
+
+// Init
+renderQuestion();
+</script>
+</body>
+</html>
